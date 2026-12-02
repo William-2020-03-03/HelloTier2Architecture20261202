@@ -3,7 +3,6 @@
     "Sidebar.Server": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "f/sidebar/hello",
       "applicationUrl": "http://localhost:5081",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"

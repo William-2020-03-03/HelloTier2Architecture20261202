@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sidebar Server</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f5f8fc;
+            color: #15263a;
+            font: 1rem/1.5 system-ui, sans-serif;
+        }
+
+        main {
+            max-width: 38rem;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        h1 {
+            margin: 0 0 1.5rem;
+        }
+
+        nav a {
+            display: block;
+            margin-bottom: .75rem;
+            padding: .85rem 1rem;
+            border: 1px solid #cbd9e8;
+            border-radius: .5rem;
+            background: white;
+            color: #124a85;
+        }
+
+        nav a:hover {
+            background: #e9f2fc;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Sidebar Server</h1>
+        <nav aria-label="API documentation and test endpoints">
+            <a href="/swagger/index.html">Swagger UI</a>
+            <a href="/swagger/v1/swagger.json">Swagger JSON</a>
+            <a href="/f/sidebar/hello">Hello World API</a>
+        </nav>
+    </main>
+</body>
+</html>
