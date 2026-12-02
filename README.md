@@ -36,6 +36,8 @@ flowchart TD
 
 `Hello World` 沿 API 链路返回到 Sidebar，再显示在页面上。虚线表示配置或 Swagger 在启动阶段的作用。
 
+[查看或下载架构图 PNG](docs/architecture.png)
+
 ## Radix.Maximus 启动时怎么注册路由
 
 | 路由 | 来源 | 访问时发生什么 |
