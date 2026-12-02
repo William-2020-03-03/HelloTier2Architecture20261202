@@ -1,3 +1,4 @@
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import type { Routes } from '@angular/router';
 
 interface LazyModuleRegistration {
@@ -5,6 +6,19 @@ interface LazyModuleRegistration {
   routePath: string | null;
   remoteEntry: string;
 }
+
+interface GeneralAiRemote {
+  appShellEntryPoint: {
+    registerCustomElement(): Promise<void>;
+  };
+}
+
+@Component({
+  selector: 'app-general-ai-host',
+  template: '<ln-generalai></ln-generalai>',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+class GeneralAiHostComponent {}
 
 export function createRoutes(): Routes {
   const appWindow = window as Window & { ln?: { lazyModules: LazyModuleRegistration[] } };
@@ -16,7 +30,10 @@ export function createRoutes(): Routes {
   return [{
     path: generalAi.routePath,
     pathMatch: 'full',
-    loadComponent: () => import('../../GeneralAI.Shell/src/general-ai.component')
-      .then(({ GeneralAiComponent }) => GeneralAiComponent),
+    loadComponent: async () => {
+      const remote: GeneralAiRemote = await import(generalAi.remoteEntry);
+      await remote.appShellEntryPoint.registerCustomElement();
+      return GeneralAiHostComponent;
+    },
   }];
 }

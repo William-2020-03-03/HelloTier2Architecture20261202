@@ -1,6 +1,17 @@
+import { Component } from '@angular/core';
 import { createCustomElement } from '@angular/elements';
 import { createApplication } from '@angular/platform-browser';
-import { GeneralAiComponent } from './general-ai.component';
+import { SidebarHostComponent } from './sidebar-host.component';
+
+@Component({
+  selector: 'general-ai-content',
+  imports: [SidebarHostComponent],
+  template: `
+    <h1>General AI</h1>
+    <app-sidebar-host></app-sidebar-host>
+  `,
+})
+class GeneralAiComponent {}
 
 export const appShellEntryPoint = {
   async registerCustomElement(): Promise<void> {
