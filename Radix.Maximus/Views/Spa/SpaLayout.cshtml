@@ -1,0 +1,23 @@
+@using System.Text.Json
+@model SpaPageModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <title>RC AI Tier2 Hello World</title>
+</head>
+<body>
+    <app-root></app-root>
+    <script>
+        window.ln = { lazyModules: @Html.Raw(JsonSerializer.Serialize(Model.LazyModules, JsonSerializerOptions.Web)) };
+    </script>
+    @foreach (var script in Model.Scripts)
+    {
+        <script type="module" src="@script"></script>
+    }
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Visual Studio and .NET build output
+.vs/
+*.user
+*.suo
+[Bb]in/
+[Oo]bj/
+
+# Angular dependencies and cache
+/Angular.AppShell/.angular/
+/Angular.AppShell/node_modules/
+/GeneralAI.Shell/.angular/
+/GeneralAI.Shell/node_modules/
+/Sidebar.Client/.angular/
+/Sidebar.Client/node_modules/
+
+# Angular bundles generated under the Maximus web root
+/Radix.Maximus/wwwroot/app-shell/
+/Radix.Maximus/wwwroot/general-ai/
+/Radix.Maximus/wwwroot/sidebar/
