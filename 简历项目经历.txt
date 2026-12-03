@@ -1,0 +1,9 @@
+﻿简历项目经历 | Résumé Project Experience
+
+中文
+RC AU AI Tier 2｜全栈开发
+负责 AI Sidebar 的功能开发与发布，涵盖产品切换、功能开关和权限控制，熟悉 Angular 微前端、ASP.NET Core API 及 Maximus 路由转发。
+
+English
+RC AU AI Tier 2 | Full-Stack Development
+Developed and released AI Sidebar features, including product switching, feature flags, and access controls. Worked with Angular micro-frontends, ASP.NET Core APIs, and Maximus request routing and forwarding.
