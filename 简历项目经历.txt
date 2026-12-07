@@ -1,9 +1,15 @@
-简历项目经历 | Résumé Project Experience
+﻿简历项目经历 | Résumé Project Experience
 
 中文
 RC AU AI Tier 2｜全栈开发
-负责 AI Sidebar 的功能开发与发布，涵盖产品切换、功能开关和权限控制，熟悉 Angular 微前端、ASP.NET Core API 及 Maximus 路由转发。
+项目简介  面向澳大利亚监管合规场景的 AI 助手，集成 RAG 和大语言模型（LLM）。
+架构      Maximus 托管单页应用并转发 API 请求。Angular App Shell 按需加载 General AI 及相关功能模块，后端服务提供产品切换、功能权限和文档管理能力。
+技术栈    Angular、TypeScript、Webpack Module Federation、C#、ASP.NET Core、REST/OpenAPI、Docker、AWS ECS/ECR/S3/CloudFront、Jenkins、Massdriver。
+个人职责  主要参与 AI Sidebar 发布，使用 SDP（Jenkins）构建并发布产物，通过 Massdriver 部署到 AWS 并验证发布结果。同时参与 Sidebar 功能开发。
 
 English
 RC AU AI Tier 2 | Full-Stack Development
-Developed and released AI Sidebar features, including product switching, feature flags, and access controls. Worked with Angular micro-frontends, ASP.NET Core APIs, and Maximus request routing and forwarding.
+Overview      An AI assistant for Australian regulatory compliance that integrates RAG and LLM services.
+Architecture  Maximus hosts the single-page app and forwards API requests. Angular App Shell loads General AI and feature modules on demand. Backend services handle product switching, feature access, and document management.
+Tech stack    Angular, TypeScript, Webpack Module Federation, C#, ASP.NET Core, REST/OpenAPI, Docker, AWS ECS/ECR/S3/CloudFront, Jenkins, Massdriver.
+Contribution  Focused on AI Sidebar releases, using SDP (Jenkins) to build and publish artifacts and Massdriver to deploy to AWS and verify releases. Also contributed to Sidebar feature development.
