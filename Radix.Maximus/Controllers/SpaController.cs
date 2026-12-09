@@ -21,7 +21,7 @@ public sealed class SpaController(IConfiguration configuration) : Controller
         {
             var module = modules.GetRequiredSection(id);
             var remoteEntry = module["RemoteEntry"] ?? throw new InvalidOperationException($"RemoteEntry is required for {id}.");
-            return new LazyModuleRegistration(id, module["RoutePath"], remoteEntry);
+            return new LazyModuleRegistration(id, module["RoutePath"], remoteEntry, module["ExposedModule"]);
         }).ToArray();
 
         return View(viewName, new SpaPageModel(scripts, lazyModules));

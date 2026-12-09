@@ -2,7 +2,7 @@
   "name": "tier2-sidebar-client",
   "private": true,
   "scripts": {
-    "build": "ng build"
+    "build": "ng build && webpack --config webpack.config.cjs"
   },
   "dependencies": {
     "@angular/common": "21.2.26",
@@ -17,6 +17,11 @@
     "@angular/cli": "21.2.30",
     "@angular/compiler": "21.2.26",
     "@angular/compiler-cli": "21.2.26",
-    "typescript": "5.9.3"
+    "@babel/core": "7.29.7",
+    "@ngtools/webpack": "21.2.30",
+    "babel-loader": "10.0.0",
+    "typescript": "5.9.3",
+    "webpack": "5.113.0",
+    "webpack-cli": "7.3.3"
   }
 }

@@ -7,7 +7,19 @@ interface SidebarRemote {
   };
 }
 
-type PageWindow = Window & { ln?: { lazyModules: { id: string; remoteEntry: string }[] } };
+interface SidebarContainer {
+  init(shareScope: Record<string, unknown>): void | Promise<void>;
+  get(moduleName: string): Promise<() => SidebarRemote>;
+}
+
+interface LazyModuleRegistration {
+  id: string;
+  remoteEntry: string;
+  exposedModule?: string | null;
+}
+
+type PageWindow = Window & { ln?: { lazyModules: LazyModuleRegistration[] } };
+const federationShareScope: Record<string, unknown> = {};
 
 @Component({
   selector: 'app-sidebar-host',
@@ -28,7 +40,13 @@ export class SidebarHostComponent implements OnInit {
         throw new Error('Sidebar is missing from window.ln.lazyModules.');
       }
 
-      const remote: SidebarRemote = await import(/* webpackIgnore: true */ sidebar.remoteEntry);
+      if (!sidebar.exposedModule) {
+        throw new Error('Sidebar exposedModule is missing from window.ln.lazyModules.');
+      }
+
+      const container: SidebarContainer = await import(/* webpackIgnore: true */ sidebar.remoteEntry);
+      await container.init(federationShareScope);
+      const remote = (await container.get(sidebar.exposedModule))();
       await remote.sidebarEntryPoint.registerCustomElement();
       this.sidebarReady.set(true);
     } catch (error) {
