@@ -28,7 +28,7 @@ export class SidebarHostComponent implements OnInit {
         throw new Error('Sidebar is missing from window.ln.lazyModules.');
       }
 
-      const remote: SidebarRemote = await import(sidebar.remoteEntry);
+      const remote: SidebarRemote = await import(/* webpackIgnore: true */ sidebar.remoteEntry);
       await remote.sidebarEntryPoint.registerCustomElement();
       this.sidebarReady.set(true);
     } catch (error) {
