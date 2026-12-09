@@ -6,7 +6,6 @@ module.exports = {
   mode: 'production',
   context: __dirname,
   entry: {},
-  experiments: { outputModule: true },
   output: {
     path: path.resolve(__dirname, '../Radix.Maximus/wwwroot/general-ai'),
     publicPath: 'auto',
