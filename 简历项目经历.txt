@@ -3,13 +3,13 @@
 中文
 RC AU AI Tier 2｜全栈开发
 项目简介  面向澳大利亚监管合规场景的 AI 助手，集成 RAG 和大语言模型（LLM）。
-架构      采用 Angular 微前端和 ASP.NET Core 服务化架构，由 Maximus 托管页面并转发 API 请求。
+架构      采用 Angular 微前端和 ASP.NET Core 微服务架构，由 Maximus 托管页面并转发 API 请求。
 技术栈    Angular、TypeScript、Webpack Module Federation、C#、ASP.NET Core、REST/OpenAPI、Docker、AWS ECS/ECR/S3/CloudFront、Jenkins、Massdriver。
 个人职责  参与 AI Sidebar 开发，重点负责发布工作，使用 SDP（Jenkins）构建并发布产物，通过 Massdriver 部署到 AWS 并验证。
 
 English
 RC AU AI Tier 2 | Full-Stack Development
 Overview      An AI assistant for Australian regulatory compliance that integrates RAG and LLM services.
-Architecture  Angular micro-frontends and ASP.NET Core services, with Maximus hosting the web app and routing API requests.
+Architecture  Angular micro-frontends and ASP.NET Core microservices, with Maximus hosting the web app and routing API requests.
 Tech stack    Angular, TypeScript, Webpack Module Federation, C#, ASP.NET Core, REST/OpenAPI, Docker, AWS ECS/ECR/S3/CloudFront, Jenkins, Massdriver.
 Contribution  Contributed to AI Sidebar development, with a focus on releases. Built and published artifacts via SDP (Jenkins), then deployed to AWS with Massdriver and verified releases.
