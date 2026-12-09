@@ -13,14 +13,21 @@ import { SidebarHostComponent } from './sidebar-host.component';
 })
 class GeneralAiComponent {}
 
+const customElementName = 'ln-generalai';
+
 export const appShellEntryPoint = {
-  async registerCustomElement(): Promise<void> {
-    if (customElements.get('ln-generalai')) {
-      return;
+  mountCustomElementVersion: 'version-1' as const,
+  async mountCustomElementAsync(options: { version: 'version-1' }): Promise<{ customElementName: string }> {
+    if (options.version !== 'version-1') {
+      throw new Error(`Unsupported General AI mount version: ${options.version}`);
     }
 
-    const app = await createApplication();
-    const element = createCustomElement(GeneralAiComponent, { injector: app.injector });
-    customElements.define('ln-generalai', element);
+    if (!customElements.get(customElementName)) {
+      const app = await createApplication();
+      const element = createCustomElement(GeneralAiComponent, { injector: app.injector });
+      customElements.define(customElementName, element);
+    }
+
+    return { customElementName };
   },
 };
