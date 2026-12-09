@@ -21,14 +21,29 @@ class SidebarComponent {
   );
 }
 
+const customElementName = 'ln-aisidebar';
+
 export const sidebarEntryPoint = {
   async registerCustomElement(): Promise<void> {
-    if (customElements.get('ln-aisidebar')) {
+    if (customElements.get(customElementName)) {
       return;
     }
 
     const app = await createApplication({ providers: [provideHttpClient()] });
     const element = createCustomElement(SidebarComponent, { injector: app.injector });
-    customElements.define('ln-aisidebar', element);
+    customElements.define(customElementName, element);
   },
 };
+
+type SidebarMountResult =
+  | { type: 'ok'; customElementName: string }
+  | { type: 'error'; customElementName: string; error: unknown };
+
+export async function mountZonelessCustomElementAsync(): Promise<SidebarMountResult> {
+  try {
+    await sidebarEntryPoint.registerCustomElement();
+    return { type: 'ok', customElementName };
+  } catch (error) {
+    return { type: 'error', customElementName, error };
+  }
+}

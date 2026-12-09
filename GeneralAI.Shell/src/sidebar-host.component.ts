@@ -2,9 +2,9 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 
 interface SidebarRemote {
-  sidebarEntryPoint: {
-    registerCustomElement(): Promise<void>;
-  };
+  mountZonelessCustomElementAsync(): Promise<
+    { type: 'ok' } | { type: 'error'; error: unknown }
+  >;
 }
 
 interface SidebarContainer {
@@ -47,7 +47,10 @@ export class SidebarHostComponent implements OnInit {
       const container: SidebarContainer = await import(/* webpackIgnore: true */ sidebar.remoteEntry);
       await container.init(federationShareScope);
       const remote = (await container.get(sidebar.exposedModule))();
-      await remote.sidebarEntryPoint.registerCustomElement();
+      const mountResult = await remote.mountZonelessCustomElementAsync();
+      if (mountResult.type === 'error') {
+        throw mountResult.error;
+      }
       this.sidebarReady.set(true);
     } catch (error) {
       console.error('Unable to load AI Sidebar.', error);
