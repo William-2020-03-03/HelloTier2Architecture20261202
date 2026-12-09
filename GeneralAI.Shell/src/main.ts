@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { createCustomElement } from '@angular/elements';
 import { createApplication } from '@angular/platform-browser';
 import { SidebarHostComponent } from './sidebar-host.component';
@@ -23,7 +23,9 @@ export const appShellEntryPoint = {
     }
 
     if (!customElements.get(customElementName)) {
-      const app = await createApplication();
+      const app = await createApplication({
+        providers: [provideZonelessChangeDetection()],
+      });
       const element = createCustomElement(GeneralAiComponent, { injector: app.injector });
       customElements.define(customElementName, element);
     }
