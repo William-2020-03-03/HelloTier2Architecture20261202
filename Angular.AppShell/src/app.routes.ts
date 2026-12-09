@@ -5,6 +5,7 @@ interface LazyModuleRegistration {
   id: string;
   routePath: string | null;
   remoteEntry: string;
+  exposedModule?: string | null;
 }
 
 interface GeneralAiRemote {
@@ -33,6 +34,10 @@ export function createRoutes(): Routes {
   if (!generalAi?.routePath) {
     throw new Error('General AI route is missing from window.ln.lazyModules.');
   }
+  const { exposedModule } = generalAi;
+  if (!exposedModule) {
+    throw new Error('General AI exposedModule is missing from window.ln.lazyModules.');
+  }
 
   return [{
     path: generalAi.routePath,
@@ -40,7 +45,7 @@ export function createRoutes(): Routes {
     loadComponent: async () => {
       const container: GeneralAiContainer = await import(generalAi.remoteEntry);
       await container.init(federationShareScope);
-      const remote = (await container.get('./RcModule'))();
+      const remote = (await container.get(exposedModule))();
       await remote.appShellEntryPoint.registerCustomElement();
       return GeneralAiHostComponent;
     },
