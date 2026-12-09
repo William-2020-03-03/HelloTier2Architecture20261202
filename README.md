@@ -1,6 +1,6 @@
 # RC AI Tier2 Hello World
 
-这个本地 Demo 演示 RC AI Tier 2 的微前端加载和 API 转发。打开 `/ai` 后，Angular App Shell 通过 Webpack Module Federation 加载 General AI 的 `./RcModule`，General AI 再通过模块联邦加载 Sidebar 的 `./RcComponent`。两个入口名都来自 Maximus 配置。Sidebar 通过 Maximus 请求独立运行的后端，显示 `Hello World`。
+这个本地 Demo 演示 RC AI Tier 2 的微前端加载和 API 转发。打开 `/ai` 后，App Shell 的通用宿主通过 Webpack Module Federation 加载 `./RcModule`，再通过 `version-1` 接口挂载 General AI。General AI 加载 Sidebar 的 `./RcComponent`，Sidebar 通过 Maximus 请求后端并显示 `Hello World`。两个联邦入口名都来自 Maximus 配置。
 
 ## 六个项目
 
@@ -8,8 +8,8 @@
 | --- | --- |
 | `Maximus.Protege` | 配置页面、前端模块的 `RemoteEntry` 和 `ExposedModule`，以及 Sidebar Server 的 Swagger 地址。 |
 | `Radix.Maximus` | ASP.NET Core MVC 宿主。返回带 `<app-root>` 的 Razor HTML、提供前端 JS，并转发 API。 |
-| `Angular.AppShell` | 挂到 `<app-root>`，根据 `window.ln.lazyModules` 注册 `/ai` 的前端路由，通过 `remoteEntry.js` 加载 General AI 的 `./RcModule`。 |
-| `GeneralAI.Shell` | 暴露 `./RcModule`，挂载后根据 `window.ln.lazyModules` 通过 `/sidebar/remoteEntry.js` 加载 `./RcComponent`。 |
+| `Angular.AppShell` | 挂到 `<app-root>`，匹配 `/ai` 后，由通用宿主加载 `./RcModule` 并通过 `version-1` 接口挂载 General AI。 |
+| `GeneralAI.Shell` | 暴露导出 V1 挂载入口的 `./RcModule`，挂载后读取配置并通过模块联邦加载 Sidebar 的 `./RcComponent`。 |
 | `Sidebar.Client` | 暴露 `./RcComponent`，挂载后请求同源的 `/f/sidebar/hello` 并显示响应。 |
 | `Sidebar.Server` | 提供 `GET /f/sidebar/hello`，并生成 `/swagger/v1/swagger.json`。 |
 
@@ -21,7 +21,8 @@ flowchart TD
     Config("Maximus.Protege<br/>appsettings.json<br/>配置两个 ExposedModule") -.->|"站点配置"| Page
 
     Page -->|"浏览器加载 App Shell JS"| Shell("Angular.AppShell<br/>挂到 app-root，匹配 /ai")
-    Shell -->|"Webpack 模块联邦<br/>/general-ai/remoteEntry.js<br/>get('./RcModule')"| GeneralAI("GeneralAI.Shell<br/>显示 General AI")
+    Shell --> Host("通用微前端宿主")
+    Host -->|"Webpack 模块联邦<br/>加载 ./RcModule<br/>调用 version-1 挂载接口"| GeneralAI("GeneralAI.Shell<br/>注册并返回 ln-generalai")
     GeneralAI -->|"Webpack 模块联邦<br/>/sidebar/remoteEntry.js<br/>get('./RcComponent')"| Client("Sidebar.Client<br/>显示 AI Sidebar")
 
     Client -->|"同源 GET /f/sidebar/hello"| Proxy("Radix.Maximus · 7136<br/>同一个进程，负责 API 转发")
@@ -30,7 +31,7 @@ flowchart TD
 
     classDef main fill:#e3f1fd,stroke:#b7cde2,color:#164e7d;
     classDef config fill:#f4f7fa,stroke:#c8d5e1,color:#34495d;
-    class Visit,Page,Shell,GeneralAI,Client,Proxy,Server main;
+    class Visit,Page,Shell,Host,GeneralAI,Client,Proxy,Server main;
     class Config,Swagger config;
 ```
 
@@ -45,7 +46,11 @@ flowchart TD
 | 页面 `GET /ai` | `Spa.Pages.default.Route` | `MapControllerRoute(...)` 注册 MVC 页面路由，匹配后渲染 `SpaLayout.cshtml`。 |
 | API `GET /f/sidebar/hello` | Sidebar Server 的 Swagger 中的 `paths` 和 `get` | `MapGetRoutesAsync(...)` 下载 Swagger 并注册转发路由。匹配后，Maximus 向 Sidebar Server 发出 GET 请求。 |
 
-这两类服务端路由都在 `app.Run()` 前配置好。渲染 `/ai` 时，Maximus 把模块配置中的 `RemoteEntry` 和 `ExposedModule` 写入 `window.ln.lazyModules`，字段名分别是 `remoteEntry` 和 `exposedModule`。App Shell 匹配 `ai` 路由后，读取 `lngeneralai` 配置并注册 `<ln-generalai>`。General AI 再读取 `lnaisidebar` 配置并注册 `<ln-aisidebar>`。两次加载都用 `container.get(exposedModule)` 取得挂载入口。
+这两类服务端路由都在 `app.Run()` 前配置好。渲染 `/ai` 时，Maximus 把 `RemoteEntry` 和 `ExposedModule` 写入 `window.ln.lazyModules`，字段名分别是 `remoteEntry` 和 `exposedModule`。
+
+App Shell 匹配 `ai` 路由后，把 `lngeneralai` 的配置交给通用宿主。宿主调用 `container.get(exposedModule)` 取得 `./RcModule`，再调用它导出的 `version-1` 方法 `mountCustomElementAsync()`。General AI 注册自定义元素并返回 `customElementName: "ln-generalai"`，宿主用这个名字把元素插入页面。General AI 随后读取 `lnaisidebar` 配置，加载 `./RcComponent` 并注册 `<ln-aisidebar>`。
+
+[通用宿主](Angular.AppShell/src/generic-micro-frontend-host.component.ts#L44) · [General AI 的 V1 挂载入口](GeneralAI.Shell/src/main.ts#L18)
 
 [Maximus 启动代码](Radix.Maximus/Program.cs#L43) · [OpenAPI 路由注册](Radix.Maximus/Proxy/OpenApiProxyRoutes.cs#L7) · [本地配置](Maximus.Protege/appsettings.json)
 
@@ -74,6 +79,8 @@ npm run build
 3. 打开 [本地 `/ai`](https://localhost:7136/ai)。页面应依次显示 **General AI**、**AI Sidebar** 和 **Hello World**。
 
 在 **F12 → Network** 勾选 **Disable cache** 后刷新。确认 `/general-ai/remoteEntry.js` 和 `/sidebar/remoteEntry.js` 都返回 `200`。两个请求都显示为 `remoteEntry.js` 时，点开 **Headers → Request URL** 查看完整路径。在 **Console** 输入 `window.ln.lazyModules`，确认 `lngeneralai` 和 `lnaisidebar` 的 `exposedModule` 分别是 `./RcModule` 和 `./RcComponent`。
+
+在 **Elements** 搜索 `<app-generic-micro-frontend-host>`，确认它里面有 `<ln-generalai>`。这个标签由通用宿主根据 V1 挂载方法的返回值创建。
 
 ## 验证 Swagger 注册和 API 转发
 
