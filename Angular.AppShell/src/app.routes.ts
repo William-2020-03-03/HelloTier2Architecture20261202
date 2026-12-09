@@ -13,6 +13,13 @@ interface GeneralAiRemote {
   };
 }
 
+interface GeneralAiContainer {
+  init(shareScope: Record<string, unknown>): void | Promise<void>;
+  get(moduleName: string): Promise<() => GeneralAiRemote>;
+}
+
+const federationShareScope: Record<string, unknown> = {};
+
 @Component({
   selector: 'app-general-ai-host',
   template: '<ln-generalai></ln-generalai>',
@@ -31,7 +38,9 @@ export function createRoutes(): Routes {
     path: generalAi.routePath,
     pathMatch: 'full',
     loadComponent: async () => {
-      const remote: GeneralAiRemote = await import(generalAi.remoteEntry);
+      const container: GeneralAiContainer = await import(generalAi.remoteEntry);
+      await container.init(federationShareScope);
+      const remote = (await container.get('./RcModule'))();
       await remote.appShellEntryPoint.registerCustomElement();
       return GeneralAiHostComponent;
     },
