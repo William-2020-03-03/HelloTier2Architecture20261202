@@ -9,13 +9,18 @@
 | `Maximus.Protege` | 配置页面、前端模块的 `RemoteEntry` 和 `ExposedModule`，以及 Sidebar Server 的 Swagger 地址。 |
 | `Radix.Maximus` | ASP.NET Core MVC 宿主。返回带 `<app-root>` 的 Razor HTML、提供前端 JS，并转发 API。 |
 | `Angular.AppShell` | 挂到 `<app-root>`，匹配 `/ai` 后，由通用宿主加载 `./RcModule` 并通过 `version-1` 接口挂载 General AI。 |
-| `GeneralAI.Shell` | 暴露导出 V1 挂载入口的 `./RcModule`，挂载后读取配置并通过模块联邦加载 Sidebar 的 `./RcComponent`。 |
-| `Sidebar.Client` | 暴露 `./RcComponent`，挂载后请求同源的 `/f/sidebar/hello` 并显示响应。 |
+| `GeneralAI.Shell` | 暴露 V1 挂载入口 `./RcModule`。挂载后读取配置，通过模块联邦加载 Sidebar 的 `./RcComponent` 并调用 `mountZonelessCustomElementAsync()`。 |
+| `Sidebar.Client` | 通过 `./RcComponent` 导出 `mountZonelessCustomElementAsync()`。挂载后请求同源的 `/f/sidebar/hello` 并显示响应。 |
 | `Sidebar.Server` | 提供 `GET /f/sidebar/hello`，并生成 `/swagger/v1/swagger.json`。 |
 
 ## 架构图
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 360
+---
 flowchart TD
     Visit("浏览器打开 /ai") --> Page("Radix.Maximus · 7136<br/>返回 Razor HTML<br/>和 window.ln.lazyModules")
     Config("Maximus.Protege<br/>appsettings.json<br/>配置两个 ExposedModule") -.->|"站点配置"| Page
@@ -23,7 +28,7 @@ flowchart TD
     Page -->|"浏览器加载 App Shell JS"| Shell("Angular.AppShell<br/>挂到 app-root，匹配 /ai")
     Shell --> Host("通用微前端宿主")
     Host -->|"Webpack 模块联邦<br/>加载 ./RcModule<br/>调用 version-1 挂载接口"| GeneralAI("GeneralAI.Shell<br/>注册并返回 ln-generalai")
-    GeneralAI -->|"Webpack 模块联邦<br/>/sidebar/remoteEntry.js<br/>get('./RcComponent')"| Client("Sidebar.Client<br/>显示 AI Sidebar")
+    GeneralAI -->|"Webpack 模块联邦<br/>/sidebar/remoteEntry.js<br/>get('./RcComponent')<br/>mountZonelessCustomElementAsync()"| Client("Sidebar.Client<br/>注册 ln-aisidebar，显示 AI Sidebar")
 
     Client -->|"同源 GET /f/sidebar/hello"| Proxy("Radix.Maximus · 7136<br/>同一个进程，负责 API 转发")
     Swagger("Sidebar.Server 的 Swagger<br/>/swagger/v1/swagger.json") -.->|"启动时读取 Swagger<br/>注册 GET 路由"| Proxy
@@ -48,9 +53,13 @@ flowchart TD
 
 这两类服务端路由都在 `app.Run()` 前配置好。渲染 `/ai` 时，Maximus 把 `RemoteEntry` 和 `ExposedModule` 写入 `window.ln.lazyModules`，字段名分别是 `remoteEntry` 和 `exposedModule`。
 
-App Shell 匹配 `ai` 路由后，把 `lngeneralai` 的配置交给通用宿主。宿主调用 `container.get(exposedModule)` 取得 `./RcModule`，再调用它导出的 `version-1` 方法 `mountCustomElementAsync()`。General AI 注册自定义元素并返回 `customElementName: "ln-generalai"`，宿主用这个名字把元素插入页面。General AI 随后读取 `lnaisidebar` 配置，加载 `./RcComponent` 并注册 `<ln-aisidebar>`。
+App Shell 匹配 `ai` 路由后，把 `lngeneralai` 的配置交给通用宿主。宿主调用 `container.get(exposedModule)` 取得 `./RcModule`，再调用它导出的 `version-1` 方法 `mountCustomElementAsync()`。General AI 注册自定义元素并返回 `customElementName: "ln-generalai"`，宿主用这个名字把元素插入页面。
 
 [通用宿主](Angular.AppShell/src/generic-micro-frontend-host.component.ts#L44) · [General AI 的 V1 挂载入口](GeneralAI.Shell/src/main.ts#L18)
+
+General AI 的 Sidebar 宿主读取 `lnaisidebar` 配置，从 `/sidebar/remoteEntry.js` 取得 `./RcComponent`，再调用 `mountZonelessCustomElementAsync()`。Sidebar 注册自定义元素并返回挂载结果，宿主收到成功结果后显示 `<ln-aisidebar>`。
+
+[General AI 的 Sidebar 宿主](GeneralAI.Shell/src/sidebar-host.component.ts#L47) · [Sidebar 的 Zoneless 挂载入口](Sidebar.Client/src/main.ts#L42)
 
 [Maximus 启动代码](Radix.Maximus/Program.cs#L43) · [OpenAPI 路由注册](Radix.Maximus/Proxy/OpenApiProxyRoutes.cs#L7) · [本地配置](Maximus.Protege/appsettings.json)
 
@@ -80,7 +89,7 @@ npm run build
 
 在 **F12 → Network** 勾选 **Disable cache** 后刷新。确认 `/general-ai/remoteEntry.js` 和 `/sidebar/remoteEntry.js` 都返回 `200`。两个请求都显示为 `remoteEntry.js` 时，点开 **Headers → Request URL** 查看完整路径。在 **Console** 输入 `window.ln.lazyModules`，确认 `lngeneralai` 和 `lnaisidebar` 的 `exposedModule` 分别是 `./RcModule` 和 `./RcComponent`。
 
-在 **Elements** 搜索 `<app-generic-micro-frontend-host>`，确认它里面有 `<ln-generalai>`。这个标签由通用宿主根据 V1 挂载方法的返回值创建。
+在 **Elements** 搜索 `<app-generic-micro-frontend-host>`，确认它里面有 `<ln-generalai>`，再确认 `<app-sidebar-host>` 里出现 `<ln-aisidebar>`。这两个元素分别由 General AI 的 V1 挂载和 Sidebar 的 Zoneless 挂载流程生成。
 
 ## 验证 Swagger 注册和 API 转发
 
