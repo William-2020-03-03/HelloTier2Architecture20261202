@@ -8,9 +8,9 @@
 | --- | --- |
 | `Maximus.Protege` | 配置页面、前端模块的 `RemoteEntry` 和 `ExposedModule`，以及 Sidebar Server 的 Swagger 地址。 |
 | `Radix.Maximus` | ASP.NET Core MVC 宿主。返回带 `<app-root>` 的 Razor HTML、提供前端 JS，并转发 API。 |
-| `Angular.AppShell` | 挂到 `<app-root>`，匹配 `/ai` 后，由通用宿主加载 `./RcModule` 并通过 `version-1` 接口挂载 General AI。 |
-| `GeneralAI.Shell` | 暴露 V1 挂载入口 `./RcModule`。挂载后读取配置，通过模块联邦加载 Sidebar 的 `./RcComponent` 并调用 `mountZonelessCustomElementAsync()`。 |
-| `Sidebar.Client` | 通过 `./RcComponent` 导出 `mountZonelessCustomElementAsync()`。挂载后请求同源的 `/f/sidebar/hello` 并显示响应。 |
+| `Angular.AppShell` | 使用 Angular 21。匹配 `/ai` 后，由通用宿主加载 `./RcModule` 并通过 `version-1` 接口挂载 General AI。 |
+| `GeneralAI.Shell` | 使用 Angular 20.3，创建应用时通过 `provideZonelessChangeDetection()` 显式启用 Zoneless。暴露 V1 挂载入口 `./RcModule`，再通过模块联邦加载并挂载 Sidebar。 |
+| `Sidebar.Client` | 使用 Angular 21，通过 `./RcComponent` 导出 `mountZonelessCustomElementAsync()`。挂载后请求同源的 `/f/sidebar/hello` 并显示响应。 |
 | `Sidebar.Server` | 提供 `GET /f/sidebar/hello`，并生成 `/swagger/v1/swagger.json`。 |
 
 ## 架构图
@@ -25,10 +25,10 @@ flowchart TD
     Visit("浏览器打开 /ai") --> Page("Radix.Maximus · 7136<br/>返回 Razor HTML<br/>和 window.ln.lazyModules")
     Config("Maximus.Protege<br/>appsettings.json<br/>配置两个 ExposedModule") -.->|"站点配置"| Page
 
-    Page -->|"浏览器加载 App Shell JS"| Shell("Angular.AppShell<br/>挂到 app-root，匹配 /ai")
+    Page -->|"浏览器加载 App Shell JS"| Shell("Angular.AppShell · Angular 21<br/>挂到 app-root，匹配 /ai")
     Shell --> Host("通用微前端宿主")
-    Host -->|"Webpack 模块联邦<br/>加载 ./RcModule<br/>调用 version-1 挂载接口"| GeneralAI("GeneralAI.Shell<br/>注册并返回 ln-generalai")
-    GeneralAI -->|"Webpack 模块联邦<br/>/sidebar/remoteEntry.js<br/>get('./RcComponent')<br/>mountZonelessCustomElementAsync()"| Client("Sidebar.Client<br/>注册 ln-aisidebar，显示 AI Sidebar")
+    Host -->|"Webpack 模块联邦<br/>加载 ./RcModule<br/>调用 version-1 挂载接口"| GeneralAI("GeneralAI.Shell · Angular 20.3<br/>显式启用 Zoneless<br/>注册并返回 ln-generalai")
+    GeneralAI -->|"Webpack 模块联邦<br/>/sidebar/remoteEntry.js<br/>get('./RcComponent')<br/>mountZonelessCustomElementAsync()"| Client("Sidebar.Client · Angular 21<br/>注册 ln-aisidebar，显示 AI Sidebar")
 
     Client -->|"同源 GET /f/sidebar/hello"| Proxy("Radix.Maximus · 7136<br/>同一个进程，负责 API 转发")
     Swagger("Sidebar.Server 的 Swagger<br/>/swagger/v1/swagger.json") -.->|"启动时读取 Swagger<br/>注册 GET 路由"| Proxy
@@ -82,6 +82,8 @@ npm run build
 ```
 
 生成的 JS 会放到 `Radix.Maximus/wwwroot` 下，由 Maximus 提供。本地只需要启动两个 .NET 项目。
+
+在三个前端目录分别运行 `npm ls @angular/core`，可以确认 App Shell 和 Sidebar 安装的是 Angular 21，General AI 安装的是 Angular 20.3。
 
 1. 在一个 Visual Studio 窗口打开 `Sidebar.Server/Sidebar.Server.csproj`，选择 `Sidebar.Server` 启动配置，按 **F5**。服务监听 `http://localhost:5081`。
 2. 在另一个窗口打开 `Radix.Maximus/Radix.Maximus.csproj`，选择 `https` 启动配置，按 **F5**。先让 Sidebar Server 启动完成，因为 Maximus 会在启动时读取它的 Swagger。
